@@ -53,6 +53,7 @@ dependencies:
   
   # Utilities
   intl: ^0.20.2
+  add_2_calendar: ^3.0.1
   
   # Google Fonts
   google_fonts:

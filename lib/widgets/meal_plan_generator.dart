@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:add_2_calendar/add_2_calendar.dart';
 import '../config/app_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -1178,9 +1179,74 @@ class _MealPlanGeneratorState extends State<MealPlanGenerator>
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _exportPlanToCalendar(mealPlan),
+              icon: const Icon(IconlyBold.calendar, size: 18),
+              label: Text(
+                'Add All Meals to Calendar',
+                style: themeProvider.getFontForCurrentLanguage(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  static void _exportMealToCalendar(MealPlanMeal meal, {DateTime? targetDate}) {
+    final date = targetDate ?? DateTime.now();
+    DateTime startTime;
+    switch (meal.type.toLowerCase()) {
+      case 'breakfast':
+        startTime = DateTime(date.year, date.month, date.day, 8, 0);
+        break;
+      case 'lunch':
+        startTime = DateTime(date.year, date.month, date.day, 13, 0);
+        break;
+      case 'dinner':
+        startTime = DateTime(date.year, date.month, date.day, 19, 0);
+        break;
+      default:
+        startTime = DateTime(date.year, date.month, date.day, 16, 0);
+        break;
+    }
+
+    final Event event = Event(
+      title: 'FoodieScan: ${meal.title}',
+      description: 'Meal Type: ${meal.type.toUpperCase()}\n'
+          'Calories: ${meal.calories.round()} kcal\n'
+          'Protein: ${meal.protein.round()}g | Carbs: ${meal.carbs.round()}g | Fat: ${meal.fat.round()}g\n\n'
+          'Description: ${meal.description}\n\n'
+          'Description: ${meal.description}\n\n'
+          'Ingredients: ${meal.ingredients.join(", ")}',
+      location: 'Dining',
+      startDate: startTime,
+      endDate: startTime.add(const Duration(minutes: 30)),
+      allDay: false,
+    );
+
+    Add2Calendar.addEvent2Cal(event);
+  }
+
+  static void _exportPlanToCalendar(MealPlan mealPlan) {
+    final date = DateTime.now();
+    for (final meal in mealPlan.meals) {
+      _exportMealToCalendar(meal, targetDate: date);
+    }
   }
 
   Widget _buildSummaryStat(
@@ -1544,23 +1610,35 @@ class _MealCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${meal.calories.toStringAsFixed(0)} ${AppLocalizations.getString('cal', language)}',
-                  style: themeProvider.getFontForCurrentLanguage(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${meal.calories.toStringAsFixed(0)} ${AppLocalizations.getString('cal', language)}',
+                      style: themeProvider.getFontForCurrentLanguage(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
-                ),
+                  IconButton(
+                    icon: const Icon(IconlyBold.calendar, color: AppColors.primary, size: 20),
+                    onPressed: () => _MealPlanGeneratorState._exportMealToCalendar(meal),
+                    tooltip: 'Add to calendar',
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                  ),
+                ],
               ),
             ],
           ),

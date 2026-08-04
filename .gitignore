@@ -41,5 +41,6 @@ app.*.map.json
 
 # Android Studio will place build artifacts here
 /android/app/debug
-/android/app/profile
-/android/app/release
+# Local secrets (ignored by Git to pass GitHub Push Protection)
+lib/config/api_key_local.dart
+.env

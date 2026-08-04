@@ -16,6 +16,8 @@ import '../widgets/food_list.dart';
 import '../widgets/image_source_button.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/adaptive_banner_ad.dart';
+import '../providers/meal_plan_provider.dart';
+import 'meal_plan_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -1000,6 +1002,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 currentLanguage,
               ),
             ),
+            const SizedBox(height: 16),
+
+            // AI Meal Planner Card
+            _buildMealPlannerHomeCard(themeProvider, languageProvider, isDarkMode),
             const SizedBox(height: 24),
 
             // Today's Food List
@@ -1097,6 +1103,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ),
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: 24),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: _buildMealPlannerHomeCard(themeProvider, languageProvider, isDarkMode),
+                    ),
                     const SizedBox(height: 32),
                   ],
                 ),
@@ -1106,6 +1117,131 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         ),
       );
     }
+  }
+
+  Widget _buildMealPlannerHomeCard(
+    ThemeProvider themeProvider,
+    LanguageProvider languageProvider,
+    bool isDarkMode,
+  ) {
+    final mealPlanProvider = context.watch<MealPlanProvider>();
+    final hasPlan = mealPlanProvider.currentPlan != null;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDarkMode
+              ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+              : [const Color(0xFFEEF2FF), const Color(0xFFE0E7FF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.2),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  IconlyBold.paper,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AI Meal Planner',
+                      style: themeProvider.getFontForCurrentLanguage(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: isDarkMode
+                            ? AppColors.textPrimaryDark
+                            : AppColors.textPrimaryLight,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hasPlan
+                          ? '${mealPlanProvider.currentPlan!.meals.length} meals planned for today'
+                          : 'Customized nutrition plan in seconds',
+                      style: themeProvider.getFontForCurrentLanguage(
+                        fontSize: 13,
+                        color: isDarkMode
+                            ? AppColors.textSecondaryDark
+                            : AppColors.textSecondaryLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => hasPlan
+                            ? const MealPlanResultScreen()
+                            : const MealPlanPreferencesScreen(),
+                      ),
+                    );
+                  },
+                  icon: Icon(
+                    hasPlan ? IconlyBold.calendar : Icons.add,
+                    size: 18,
+                  ),
+                  label: Text(
+                    hasPlan ? 'View Meal Plan' : 'Create Meal Plan',
+                    style: themeProvider.getFontForCurrentLanguage(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
